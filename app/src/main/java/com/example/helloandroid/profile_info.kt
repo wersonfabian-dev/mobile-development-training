@@ -30,14 +30,12 @@ class ProfileInfo : DialogFragment() {
 //        Get the data passed from MainActivity
 //        title.text = arguments?.getString("display_text")
 
-        btnClose.setOnClickListener {
-            dismiss() // This closes the white box
-        }
-
-        return view
+//        btnClose.setOnClickListener {
+//            dismiss() // This closes the white box
+//        }
+//
+//        return view
     }
-
-    private fun findViewById(tvDetailTitle: Any) {}
 
     companion object {
         fun newInstance(title: String, description: String): ProfileInfo {
