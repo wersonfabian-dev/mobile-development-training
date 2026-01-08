@@ -16,11 +16,19 @@ class ProfileInfo : DialogFragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_profile_info, container, false)
 
-        val title = view.findViewById<TextView>(R.id.tvDetailTitle)
+        val tvTitle = view.findViewById<TextView>(R.id.tvDetailTitle)
+        val tvDescription = view.findViewById<TextView>(R.id.tvDetailDescription)
         val btnClose = view.findViewById<Button>(R.id.btnClose)
 
-        // Get the data passed from MainActivity
-        title.text = arguments?.getString("display_text")
+        // Set the text from the arguments
+        tvTitle.text = arguments?.getString("arg_title")
+        tvDescription.text = arguments?.getString("arg_description")
+
+        view.findViewById<Button>(R.id.btnClose).setOnClickListener { dismiss() }
+        return view
+
+//        Get the data passed from MainActivity
+//        title.text = arguments?.getString("display_text")
 
         btnClose.setOnClickListener {
             dismiss() // This closes the white box

@@ -145,7 +145,7 @@
     <!--Policy-->
     <TextView
         android:id="@+id/Policy"
-        android:text="@string/time_spent"
+        android:text="@string/privacy_policy"
         style="@style/TextPersonalInfo"
         app:layout_constraintStart_toStartOf="@id/helpAndSupport"
         app:layout_constraintTop_toBottomOf="@+id/helpAndSupport" />

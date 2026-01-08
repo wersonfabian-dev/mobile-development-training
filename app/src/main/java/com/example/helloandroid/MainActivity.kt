@@ -37,22 +37,28 @@ class MainActivity : AppCompatActivity() {
         val arrowPersonalInfo = findViewById<ImageView>(R.id.imgArrow1)
         val arrowTimeSpent = findViewById<ImageView>(R.id.imgArrow2)
         val arrowPolicy = findViewById<ImageView>(R.id.imgArrow1b)
+        val arrowTerms = findViewById<ImageView>(R.id.imgArrow2b)
+
 
     // 2. Set click listeners
         arrowPersonalInfo.setOnClickListener {
-            openDetailFragment("Personal Information Screen")
+            openDetailFragment("Personal Information", "Here you can manage your name, email, and profile picture settings.")
         }
 
         arrowTimeSpent.setOnClickListener {
-            openDetailFragment("Time Spent Analytics")
+            openDetailFragment("Time Spent Analytics", "You have spent 4 hours on the app this week. Keep up the good work!")
         }
 
         arrowPolicy.setOnClickListener {
-            openDetailFragment("Privacy Policy & Terms")
+            openDetailFragment("Privacy & Policy", "sample2")
         }
+        arrowTerms.setOnClickListener {
+            openDetailFragment("Terms & Conditions", "sample 3")
+        }
+
     }
-    private fun openDetailFragment(textToDisplay: String) {
-        val detailFragment = ProfileInfo.newInstance(textToDisplay)
+    private fun openDetailFragment(textToDisplay: String , description: String) {
+        val detailFragment = ProfileInfo.newInstance(textToDisplay , description)
 
         // Use .show() instead of .replace()
         // This automatically dims the background and centers the white box
