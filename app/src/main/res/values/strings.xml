@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Profile</string>
+    <string name="button_one">Log out</string>
+    <string name="desc_profile_img">Profile Image</string>
+    <string name="profile_name">Werson Fabian</string>
+    <string name="profile_email">wersonfabian@77global.biz</string>
+    <string name="become_publisher">Become a Publisher</string>
+    <string name="account_settings">Account Settings</string>
+    <string name="help_and_support">Help and Support</string>
+    <string name="personal_info">Personal Information</string>
+    <string name="time_spent">Time Spent</string>
+    <string name="terms_and_conditions">Terms &amp; Conditions</string>
+    <string name="desc_icon">Image Icon</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="profile_info_tabs">Profile Information Tabs</string>
+
+</resources>
