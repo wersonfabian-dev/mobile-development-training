@@ -38,10 +38,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.wersonweatherapp.model.Clouds
+import com.example.wersonweatherapp.model.Coord
 import com.example.wersonweatherapp.model.Main
 import com.example.wersonweatherapp.model.Sys
 import com.example.wersonweatherapp.model.WeatherInfo
 import com.example.wersonweatherapp.model.WeatherResponse
+import com.example.wersonweatherapp.model.Wind
 import com.example.wersonweatherapp.viewmodel.WeatherState
 import com.example.wersonweatherapp.viewmodel.WeatherViewModel
 import java.text.SimpleDateFormat
@@ -261,13 +264,29 @@ fun NoConnectionView(onRetry: () -> Unit) {
 }
 
 @Composable
+fun calculateIsNight(weather: WeatherResponse): Boolean {
+    // 'dt' is the time of the data (Unix timestamp)
+    // 'timezone' is the offset in seconds from UTC (e.g., Manila is +28800)
+    val localTimeInSeconds = weather.dt + weather.timezone
+
+    // Convert to a Calendar set to UTC so we can extract the local hour correctly
+    val calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+    calendar.timeInMillis = localTimeInSeconds * 1000L
+
+    val localHour = calendar.get(Calendar.HOUR_OF_DAY)
+
+    //Night if local hour is 6 PM (18) or later, OR before 6 AM (6)
+    return localHour >= 18 || localHour < 6
+}
+
+@Composable
 fun WeatherCard(data: WeatherResponse) {
-    val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Manila"))
-    val hour = calendar.get(Calendar.HOUR_OF_DAY)
-    val isNight = hour >= 18 || hour < 5
+    val isNight = calculateIsNight(data)
 
     val weatherMain = data.weather.firstOrNull()?.main
-    val weatherDesc = data.weather.firstOrNull()?.description?.capitalize(Locale.ROOT) ?: "Unknown"
+    val weatherDesc = data.weather.firstOrNull()?.description?.replaceFirstChar {
+        if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString()
+    } ?: "Unknown"
 
     val isRainy = weatherMain?.contains("Rain", true) == true
     val isCloudy = weatherMain?.contains("Clouds", true) == true
@@ -324,9 +343,19 @@ fun WeatherCard(data: WeatherResponse) {
                     Text(
                         text = "${data.name}, ${data.sys.country}",
                         fontSize = 20.sp,
-                        color = TextGray
+                        color = TextWhite, // Changed to White to make it stand out more
+                        fontWeight = FontWeight.Bold
                     )
                 }
+
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = formatLocalTime(data.timezone),
+                    fontSize = 14.sp,
+                    color = TextGray
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Spacer(modifier = Modifier.height(16.dp))
 
@@ -417,7 +446,7 @@ fun HistoryTab(viewModel: WeatherViewModel) {
 
         FloatingActionButton(
             onClick = {
-                Toast.makeText(context, "Hello, hindi ako gumagana", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Hello, Alicia is still sleeping...", Toast.LENGTH_SHORT).show()
             },
             containerColor = RedAccent,
             shape = CircleShape,
@@ -439,7 +468,8 @@ fun HistoryTab(viewModel: WeatherViewModel) {
 
 @Composable
 fun HistoryItemCard(weather: WeatherResponse, viewModel: WeatherViewModel) {
-    val isNight = weather.weather.firstOrNull()?.icon?.endsWith("n") == true
+    val isNight = calculateIsNight(weather)
+
     val isRainy = weather.weather.firstOrNull()?.main?.contains("Rain", true) == true
     val isCloudy = weather.weather.firstOrNull()?.main?.contains("Clouds", true) == true
 
@@ -541,41 +571,20 @@ fun formatTime(timestamp: Long): String {
     return sdf.format(date)
 }
 
-@Preview(showBackground = true)
-@Composable
-fun WeatherCardPreviewRainy() {
-    val mockData = WeatherResponse(
-        name = "Rainy City",
-        sys = Sys(country = "PH", sunrise = 1707688800L, sunset = 1707732000L),
-        main = Main(temp = 25.0, humidity = 80, feels_like = 28.0, pressure = 1000),
-        weather = listOf(WeatherInfo(id = 500, main = "Rain", description = "light rain", icon = "10d")),
-        dt = 12345678L
-    )
-    WeatherCard(mockData)
+fun formatLocalTime(timezoneOffsetSeconds: Long): String {
+    // 1. Get current actual time in milliseconds
+    val currentMillis = System.currentTimeMillis()
+
+    // 2. Add the city's timezone offset (converted to milliseconds)
+    val localMillis = currentMillis + (timezoneOffsetSeconds * 1000L)
+
+    // 3. Format it beautifully (e.g., "10:30 AM | Thu, Feb 19")
+    val sdf = SimpleDateFormat("h:mm a | EEE, MMM d", Locale.getDefault())
+
+    // 4. Force UTC because we already did the math manually!
+    sdf.timeZone = TimeZone.getTimeZone("UTC")
+
+    return sdf.format(Date(localMillis))
 }
 
-@Preview(showBackground = true)
-@Composable
-fun WeatherCardPreviewCloudy() {
-    val mockData = WeatherResponse(
-        name = "Cloudy City",
-        sys = Sys(country = "PH", sunrise = 1707688800L, sunset = 1707732000L),
-        main = Main(temp = 15.0, humidity = 69, feels_like = 28.0, pressure = 1000),
-        weather = listOf(WeatherInfo(id = 801, main = "Clouds", description = "Cloudy", icon = "03d")),
-        dt = 12345678L
-    )
-    WeatherCard(mockData)
-}
-
-@Preview(showBackground = true)
-@Composable
-fun WeatherCardPreviewSunny() {
-    val mockData = WeatherResponse(
-        name = "Sunny City",
-        sys = Sys(country = "PH", sunrise = 1707688800L, sunset = 1707732000L),
-        main = Main(temp = 24.0, humidity = 82, feels_like = 26.0, pressure = 1012),
-        weather = listOf(WeatherInfo(id = 800, main = "Clear", description = "clear sky", icon = "01d")),
-        dt = 1707746400L
-    )
-    WeatherCard(data = mockData)
-}
+////////////////////////////////////////////////////////////////////////////////////////////////////
